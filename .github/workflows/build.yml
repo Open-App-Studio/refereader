@@ -3,14 +3,16 @@ name: Build
 on:
   push:
     branches: [main]
+    paths-ignore: ["**.md", "Artwork/**", "AppStore/**"]
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
   test:
-    runs-on: macos-26
+    runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
       - name: Select the newest Xcode

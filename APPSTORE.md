@@ -67,8 +67,32 @@ The build appears under TestFlight after a few minutes and can then be picked on
 
 **Screenshots** are in `AppStore/screenshots`: six for iPhone 6.3", the same six for iPhone 6.9", and six for iPad 13". Upload them in the order of their numbers, because the pen in the first one runs into the second.
 
-**Notes for App Review:**
-> No account or sign-in is needed. Tap "Try it on a sample paper" on the first screen to see every feature. Tap a pen, then tap a word or swipe along a few words to mark them, and type a comment. "Review" in the toolbar shows the finished text, "Share" makes a marked PDF. The sample paper was written for this app and its content is invented. The app contains no networking code and collects no data.
+**Notes for App Review** answer what Apple asks about every new app (guideline 2.1):
+
+> PURPOSE AND AUDIENCE
+> Refereader is for researchers who review papers for conferences and journals. Reviewers read a PDF, collect comments and then sort them by hand into the boxes of a review form, looking up section and line numbers again. In Refereader they mark the PDF, and each comment gets its section and line number and lands in the right box.
+>
+> HOW TO TRY IT
+> No account or sign-in is needed, and a sample file is included.
+> 1. Tap "Try it on a sample paper" on the first screen.
+> 2. Tap a pen, then tap a word or swipe along a few words to mark them, and type a comment.
+> 3. Tap the review button in the toolbar to see the comments sorted into the form. "Copy" copies a box.
+> 4. Tap Share to make a marked PDF or plain text.
+> The sample paper was written for this app and its content is invented.
+>
+> EXTERNAL SERVICES
+> None. The app contains no networking code, no third-party SDKs and no AI, and collects no data.
+>
+> REGIONS
+> The app is the same in all regions. It is in English.
+>
+> REGULATED INDUSTRY OR PROTECTED MATERIAL
+> Neither. HotCRP and EasyChair are named only to say which review forms the layouts fit.
+>
+> PURCHASES
+> None. The app is free, without In-App Purchase. The source code is public at https://github.com/Open-App-Studio/refereader
+
+Apple also asks for a **screen recording from a real device** that starts with opening the app and shows the usual steps. Record it on an iPhone or iPad with the build you submit, and attach it to the App Review Information.
 
 ## 4. New screenshots
 
