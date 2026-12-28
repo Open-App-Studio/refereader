@@ -75,7 +75,7 @@ With a keyboard attached, these shortcuts work:
 | --- | --- |
 | ⌘N | Add a paper |
 | ⌘1 to ⌘5 | Pick a pen |
-| ⌘↩ | Finish the comment |
+| ⌘Return | Finish the comment |
 | ⌘Z | Undo |
 | ⌘R | Show or hide the review |
 | ⌘E | Share the review |
