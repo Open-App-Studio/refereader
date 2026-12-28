@@ -1,0 +1,110 @@
+\documentclass[sigconf,review,anonymous,nonacm]{acmart}
+\usepackage{pgfplots}\pgfplotsset{compat=1.17}
+\usepackage{booktabs}
+\settopmatter{printacmref=false,printccs=false,printfolios=true}
+\acmSubmissionID{000 (sample)}
+\hypersetup{pdftitle={Skipping Stones: Constant-Size Light Clients for Cross-Chain Messaging},pdfauthor={}}
+\begin{document}
+\title{Skipping Stones: Constant-Size Light Clients for Cross-Chain Messaging}
+\author{Anonymous Author(s)}
+\begin{abstract}
+Cross-chain messaging still depends on committees that users have to trust. We present Skipping Stones, a light client that proves the consensus of a source chain with a single constant-size proof and verifies it on a destination chain. Unlike all previous work, Skipping Stones is fully trustless and is the first system to make on-chain verification practical. Our prototype produces a proof in 3.1 seconds and verifies it for 230,000 gas. This manuscript is a sample written for the Refereader app. The system, the measurements and the mistakes in it are invented.
+\end{abstract}
+\maketitle
+
+\section{Introduction}
+A bridge moves a message from a source chain to a destination chain. The destination chain has to be convinced that the source chain really finalized that message. Most deployed bridges answer this with a committee: a fixed group of signers attests to the message and the destination contract counts signatures. If enough signers are compromised, every asset behind the bridge is lost.
+
+Light clients remove the committee. A light client follows the headers of the source chain and checks the same signatures that a full node would check. The difficulty is cost. Verifying hundreds of validator signatures inside a smart contract is expensive, and the cost grows with the size of the validator set. Zero-knowledge proofs move that work off chain, as zkBridge~\cite{zkbridge} showed.
+
+We present Skipping Stones, a light client that proves a whole chain of validator set changes at once. The verifier only ever sees one proof, no matter how many epochs have passed since its last update. This paper makes the following contributions:
+\begin{itemize}
+\item A recursive circuit that folds any number of validator set changes into one constant-size proof.
+\item A relayer that can be run by anyone, because a proof is either valid or rejected and the relayer is never trusted.
+\item An implementation and evaluation that shows our design is practical for every blockchain.
+\end{itemize}
+
+\section{Background}
+\subsection{Light Clients}
+A light client stores a recent block header and the commitment to the current validator set. To accept a new header it checks that validators holding more than two thirds of the stake signed it. The finality rule we build on is that of Gasper~\cite{gasper}, which finalizes a checkpoint once two consecutive checkpoints are justified.
+
+\subsection{Succinct Proofs}
+A succinct proof lets a verifier check a computation in much less time then running it. We use Groth16~\cite{groth16}, whose proofs consist of three group elements. Groth16 needs a trusted setup for every circuit. Whoever keeps the randomness of that setup can forge proofs.
+
+\section{System Design}
+\subsection{Threat Model}
+The adversary controls the network between the two chains and may run any number of relayers. It can delay, reorder and drop messages. We assume that less than one third of the stake on the source chain is malicious. We assume that both chains are live. The adversary can not break the discrete logarithm assumption or find hash collisions.
+
+\subsection{Skipping Validator Set Changes}
+Let $V_i$ be the validator set of epoch $i$ and let $C_i = H(V_i)$ be its commitment. A header of epoch $i+1$ carries $C_{i+1}$ and is signed by a quorum of $V_i$. The step circuit checks the relation
+\begin{equation}
+R(C_i, C_{i+1}) = 1 \iff \sum_{v \in S_i} w_v > \tfrac{2}{3} \sum_{v \in V_i} w_v ,
+\end{equation}
+where $S_i \subseteq V_i$ is the set of validators whose signatures verify and $w_v$ is the stake of validator $v$. Folding $k$ steps gives a proof for
+\begin{equation}
+R^{k}(C_i, C_{i+k}) = \bigwedge_{j=i}^{i+k-1} R(C_j, C_{j+1}) .
+\end{equation}
+The verifier therefore recieves a single proof that takes it from $C_i$ straight to $C_{i+k}$. The size of the proof does not depend on $k$.
+
+\subsection{Relayers}
+A relayer watches the source chain, builds the witness and submits the proof. Relayers compete for a fee. The first valid proof is payed and every later one is rejected. Since anyone can run a relayer, liveness only needs one honest relayer that is online.
+
+\section{Security Analysis}
+\subsection{Safety}
+Assume that the destination contract accepts a header that was not finalized by the source chain. Then either the proof system is broken or a quorum signed two conflicting headers. The first contradicts the soundness of Groth16. The second means that at least one third of the stake can be slashed. Safety follows.
+
+\subsection{Long-Range Attacks}
+A light client that has been offline for a long time can be shown a fork signed by validators who have already withdrawn their stake. Such validators have nothing to lose. It is obvious that our construction is not affected by this attack, since every step is proven.
+
+\begin{figure}[t]
+\begin{tikzpicture}
+\begin{axis}[width=\columnwidth,height=5.1cm,xlabel={Validators},ylabel={Proving time (s)},xtick={128,256,512},symbolic x coords={128,256,512},ymin=0,ymax=6,ymajorgrids,grid style={black!12},legend style={at={(0.03,0.97)},anchor=north west,draw=none,fill=none,font=\footnotesize},legend cell align=left,tick label style={font=\footnotesize},label style={font=\footnotesize}]
+\addplot[mark=*,thick,black] coordinates {(128,1.2) (256,2.2) (512,4.1)};
+\addplot[mark=square*,thick,black!45,dashed] coordinates {(128,1.5) (256,2.9) (512,5.6)};
+\legend{Skipping Stones, Without folding}
+\end{axis}
+\end{tikzpicture}
+\caption{Proving time for one validator set change.}
+\label{fig:time}
+\end{figure}
+
+\section{Evaluation}
+\subsection{Setup}
+We implemented the circuits in Circom and generate proofs with snarkjs. All experiments ran on a server with 64 cores and 512 GB of memory. The destination contract is written in Solidity and was deployed on a local test network. Each measurement was taken once.
+
+\subsection{Proving Time}
+Figure~\ref{fig:time} shows the time to prove one validator set change. Proving takes 3.1 seconds for 512 validators, which is well below the length of an epoch. Table~\ref{tab:cost} breaks the cost down by circuit. The time grows with the number of validators because every signature adds constraints.
+
+\begin{table}[t]
+\caption{Cost of each circuit for 512 validators.}
+\label{tab:cost}
+\begin{tabular}{lrrr}
+\toprule
+Circuit & Constraints & Time (s) & Memory (GB)\\
+\midrule
+Signature check & 18,400,000 & 3.2 & 112 \\
+Stake sum & 1,900,000 & 0.3 & 14 \\
+Folding step & 3,700,000 & 0.6 & 21 \\
+\midrule
+Total & 24,000,000 & 4.1 & 147 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Verification Cost}
+Verifying a proof costs 230,000 gas and does not depend on the number of validators. This is 98\% cheaper than checking the signatures directly. We did not compare against other light clients because their code targets different chains.
+
+\section{Related Work}
+Belchior et al.~\cite{survey} survey blockchain interoperability and group existing solutions by how much trust they need. zkBridge~\cite{zkbridge} also proves the consensus of a source chain and splits the signature check across several machines. Its proofs cover one header at a time, while ours skip over many.
+
+\section{Conclusion}
+Skipping Stones shows that a light client can follow a remote chain with one constant-size proof. We believe that it will replace every committee-based bridge. In future work we plan to support validator sets with thousands of members.
+
+\bibliographystyle{ACM-Reference-Format}
+\begin{thebibliography}{4}
+\bibitem[Belchior et~al\mbox{.}(2021)]{survey} Rafael Belchior, Andr\'e Vasconcelos, S\'ergio Guerreiro, and Miguel Correia. 2021. A Survey on Blockchain Interoperability: Past, Present, and Future Trends. \emph{ACM Computing Surveys} 54, 8 (2021).
+\bibitem[Buterin et~al\mbox{.}(2020)]{gasper} Vitalik Buterin, Diego Hernandez, Thor Kamphefner, Khiem Pham, Zhi Qiao, Danny Ryan, Juhyeok Sin, Ying Wang, and Yan~X. Zhang. 2020. Combining GHOST and Casper. arXiv:2003.03052.
+\bibitem[Groth(2016)]{groth16} Jens Groth. 2016. On the Size of Pairing-Based Non-interactive Arguments. In \emph{EUROCRYPT 2016}.
+\bibitem[Xie et~al\mbox{.}(2022)]{zkbridge} Tiancheng Xie, Jiaheng Zhang, Zerui Cheng, Fan Zhang, Yupeng Zhang, Yongzheng Jia, Dan Boneh, and Dawn Song. 2022. zkBridge: Trustless Cross-chain Bridges Made Practical. In \emph{ACM CCS 2022}.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,14 @@
+.DS_Store
+Local.xcconfig
+xcuserdata/
+build/
+DerivedData/
+*.xcresult
+*.ipa
+*.xcarchive
+# LaTeX
+*.aux
+*.fdb_latexmk
+*.fls
+*.log
+*.out

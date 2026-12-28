@@ -1,0 +1,13 @@
+// Works as it is in the Simulator.
+//
+// For a real iPad or iPhone, create Local.xcconfig next to this file with two lines:
+//
+//     DEVELOPMENT_TEAM = your Apple Developer team ID
+//     APP_BUNDLE_ID = a bundle ID of your own
+//
+// Git ignores Local.xcconfig, so your account stays out of the repository.
+
+DEVELOPMENT_TEAM =
+APP_BUNDLE_ID = com.example.refereader
+
+#include? "Local.xcconfig"
