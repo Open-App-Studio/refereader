@@ -10,7 +10,6 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Open-App-Studio/refereader/actions/workflows/build.yml"><img src="https://github.com/Open-App-Studio/refereader/actions/workflows/build.yml/badge.svg" alt="Build status"></a>
   <img src="https://img.shields.io/badge/iOS%20%C2%B7%20iPadOS-26%2B-2F4A3C?logo=apple" alt="iOS and iPadOS 26 or later">
   <img src="https://img.shields.io/badge/SwiftUI-PDFKit-2F6246?logo=swift&amp;logoColor=white" alt="Written in SwiftUI with PDFKit">
   <img src="https://img.shields.io/badge/dependencies-none-5B7F95" alt="No dependencies">
